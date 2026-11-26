@@ -18,7 +18,7 @@
   CT.on('startExam', () => {
     const card = CT.card(S.cardId);
     if (!S.exam || S.exam.card.id !== card.id) S.exam = buildExam(card);
-    V.reveal = { frontal: S.exam.svDone ? 1 : 0, lateral: S.exam.svDone ? 1 : 0 };
+    V.reveal = { frontal: S.exam.svDone ? 1 : 0, lateral: S.exam.svDone ? 1 : 0 }; V.showRange = null;
     CT.goStep('plan');
   });
 
@@ -37,11 +37,13 @@
     $('#ecName').textContent = e.card.name;
     const ul = $('#scanList'); ul.replaceChildren();
     let n = 0;
+    const recs = e.items.filter(i => i.type === 'recon');
     e.items.forEach(it => {
       const sub = it.type === 'recon';
       if (!sub) n++;
+      const grp = it.type === 'heli' ? 'g g0' + (recs.length ? '' : ' g9') : sub ? 'g' + (it === recs[recs.length - 1] ? ' g9' : '') : '';
       ul.append(el('li', {
-        class: (sub ? 'sub ' : '') + (e.sel === it.key ? 'sel ' : '') + (itemDone(it) ? 'done' : ''), title: itemTitle(it),
+        class: grp + ' ' + (sub ? 'sub ' : '') + (e.sel === it.key ? 'sel ' : '') + (itemDone(it) ? 'done' : ''), title: itemTitle(it),
         onclick: () => { e.sel = it.key; CT.changed(); }
       }, sub ? null : el('span', { class: 'ix', text: String(n) }), el('span', { class: 'ico', text: '' }), el('span', { text: itemTitle(it) })));
     });
@@ -74,14 +76,15 @@
     const e = S.exam, it = CT.item(e.sel), body = $('#spBody'); body.replaceChildren();
     const lock = itemDone(it) || S.busy;
     if (it.type === 'surview') {
-      const mode = el('div', { class: 'radios', style: { gap: '8px' } }, ...['dual', 'frontal', 'lateral'].map(m => el('label', null,
-        el('input', { type: 'radio', name: 'svMode', checked: it.mode === m, disabled: lock, onchange: () => { it.mode = m; CT.changed(); } }), m[0].toUpperCase() + m.slice(1))));
-      body.append(mode,
-        row('Start', CT.numField('spStart', it.start, v => { it.start = v; }, lock), el('span', { class: 'unit', text: 'mm' })),
-        row('Length (Z)', CT.numField('spLen', it.length, v => { it.length = CT.clamp(v, 50, 214); }, lock), el('span', { class: 'unit', text: 'mm' })),
-        row('kV', CT.selectField('spKv', [80, 100, 120], it.kv, v => { it.kv = +v; }, lock)),
-        row('mA', CT.selectField('spMa', [20, 30, 50], it.ma, v => { it.ma = +v; }, lock)),
-        el('div', { class: 'radios' }, el('span', { text: 'Direction' }), ...['in', 'out'].map(d => el('label', null, el('input', { type: 'radio', name: 'svDir', checked: it.dir === d, disabled: lock, onchange: () => { it.dir = d; CT.changed(); } }), d === 'in' ? 'In' : 'Out'))));
+      const rad = m => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'svMode', checked: it.mode === m, disabled: lock, onchange: () => { it.mode = m; CT.changed(); } }), m[0].toUpperCase() + m.slice(1));
+      const offF = lock || it.mode === 'lateral', offL = lock || it.mode === 'frontal';
+      const two = (label, mk) => row(label, mk('F', offF), mk('L', offL));
+      body.append(el('div', { class: 'sprow' }, rad('dual'), rad('frontal'), rad('lateral')),
+        two('Start', (c, d) => CT.numField('spStart' + c, it.start, v => { it.start = v; }, d)),
+        two('Length (Z)', (c, d) => CT.numField('spLen' + c, it.length, v => { it.length = CT.clamp(v, 50, 214); }, d)),
+        two('kV', (c, d) => CT.selectField('spKv' + c, [80, 100, 120], it.kv, v => { it.kv = +v; }, d)),
+        two('mA', (c, d) => CT.selectField('spMa' + c, [20, 30, 50], it.ma, v => { it.ma = +v; }, d)),
+        el('div', { class: 'sprow' }, el('span', { text: 'Direction' }), ...['in', 'out'].map(d => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'svDir', checked: it.dir === d, disabled: lock, onchange: () => { it.dir = d; CT.changed(); } }), d === 'in' ? 'In' : 'Out'))));
     } else if (it.type === 'heli') {
       body.append(
         row('kV', CT.selectField('spKv', [80, 100, 120, 140], it.kv, v => { it.kv = +v; }, lock)),
@@ -119,8 +122,9 @@
   }
   /* world (u, z) <-> canvas mapping shared by both views */
   function xf(cv) {
-    const k = Math.min(cv.width / 280, cv.height / 222) * V.zoom;
-    return { k, cx: cv.width / 2 + V.panX * cv.width, cy: cv.height / 2 + V.panY * cv.height, z0: -90 };
+    const e = S.exam, live = !!e && (e.svDone || V.reveal.frontal > 0 || V.reveal.lateral > 0);
+    const k = (live ? Math.min(cv.width / 280, cv.height / 222) : cv.height / 950) * V.zoom;
+    return { k, live, cx: cv.width / 2 + V.panX * cv.width, cy: cv.height / 2 + V.panY * cv.height, z0: -90 };
   }
   const toC = (t, u, z) => [t.cx + u * t.k, t.cy - (z - t.z0) * t.k];
   const toW = (t, x, y) => [(x - t.cx) / t.k, t.z0 - (y - t.cy) / t.k];
@@ -145,10 +149,10 @@
       g.fillText(view === 'frontal' ? 'R' : 'A', 8 * dpr, H / 2); g.fillText('F', W / 2, H - 8 * dpr);
     }
     // ruler (10 cm)
-    const rl = 100 * t.k, rx = W - 16 * dpr, ry = H / 2 - rl / 2;
+    const rmm = t.live ? 100 : 300, rl = rmm * t.k, rx = W - 16 * dpr, ry = H / 2 - rl / 2;
     g.strokeStyle = '#ffb547'; g.lineWidth = 1 * dpr; g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx, ry + rl);
     for (let i = 0; i <= 10; i++) { const y = ry + i * rl / 10, l = (i % 5 ? 4 : 8) * dpr; g.moveTo(rx, y); g.lineTo(rx - l, y); }
-    g.stroke(); g.fillStyle = '#ffb547'; g.font = `${11 * dpr}px Noto Sans, sans-serif`; g.textAlign = 'right'; g.fillText('10 cm', rx - 4 * dpr, ry + rl + 14 * dpr); g.textAlign = 'left';
+    g.stroke(); g.fillStyle = '#ffb547'; g.font = `${11 * dpr}px Noto Sans, sans-serif`; g.textAlign = 'right'; g.fillText(rmm / 10 + ' cm', rx - 4 * dpr, ry + rl + 14 * dpr); g.textAlign = 'left';
     if (!e) return;
     // planning box of the helical scan
     const h = CT.item('h');
@@ -169,44 +173,44 @@
     if ($('#scr-plan').hidden) return;
     drawVp(vpF(), 'frontal'); drawVp(vpL(), 'lateral'); drawCouch();
     const sv = CT.item('sv');
-    $('#vpFLab').textContent = 'Frontal' + (S.exam && S.exam.svDone && sv && !CT.dose.svViews(sv).includes('frontal') ? ' (not acquired)' : '');
-    $('#vpLLab').textContent = 'Lateral' + (S.exam && S.exam.svDone && sv && !CT.dose.svViews(sv).includes('lateral') ? ' (not acquired)' : '');
+    $('#vpFLab').textContent = S.exam && S.exam.svDone && sv && !CT.dose.svViews(sv).includes('frontal') ? 'Frontal (not acquired)' : '';
+    $('#vpLLab').textContent = S.exam && S.exam.svDone && sv && !CT.dose.svViews(sv).includes('lateral') ? 'Lateral (not acquired)' : '';
     $$('#planVps .zz').forEach(n => { n.textContent = V.zoom.toFixed(2); });
     $$('#planVps .cc').forEach(n => { n.textContent = Math.round(V.wc); });
     $$('#planVps .ww').forEach(n => { n.textContent = Math.round(V.ww); });
   };
 
   /* ---------------- couch / scan timeline ---------------- */
+  /* scan timeline: one block per scan in acquisition order, width follows scan time (as on the console) */
   function drawCouch() {
     const cv = $('#couch'); CT.fitCanvas(cv);
     const g = cv.getContext('2d'), W = cv.width, H = cv.height, dpr = devicePixelRatio || 1;
     g.clearRect(0, 0, W, H);
-    const zx = z => (40 - z) / 320 * W;
+    const mid = H * 0.55;
     g.strokeStyle = '#e9f0ff'; g.lineWidth = 1.2 * dpr; g.setLineDash([7 * dpr, 6 * dpr]);
-    g.beginPath(); g.moveTo(0, H * 0.55); g.lineTo(W, H * 0.55); g.stroke(); g.setLineDash([]);
-    g.fillStyle = '#e9f0ff'; g.font = `${10 * dpr}px Noto Sans, sans-serif`;
-    g.beginPath(); g.moveTo(zx(0), H * 0.55 + 4 * dpr); g.lineTo(zx(0) - 5 * dpr, H - 4 * dpr); g.lineTo(zx(0) + 5 * dpr, H - 4 * dpr); g.fill();
-    g.fillText('0', zx(0) + 8 * dpr, H - 6 * dpr);
-    const e = S.exam; if (!e) return;
-    V.blocks = [];
-    const block = (it, z0, z1, y, label) => {
-      const x0 = zx(z0), x1 = zx(z1), h = 15 * dpr, sel = e.sel === it.key || (it.type === 'heli' && e.sel.startsWith('r'));
+    g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke(); g.setLineDash([]);
+    const e = S.exam; V.blocks = []; if (!e) return;
+    const pxs = W / 34; let x = W * 0.05;
+    const block = (it, secs, y, label, parts) => {
+      const w = Math.max(60 * dpr, secs * pxs), h = 15 * dpr, sel = e.sel === it.key || (it.type === 'heli' && e.sel.startsWith('r'));
       g.lineWidth = (sel ? 2.2 : 1.4) * dpr; g.strokeStyle = sel ? '#ff9f2e' : '#f4f7ff';
       g.fillStyle = itemDone(it) ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.06)';
-      g.beginPath(); g.roundRect(x0, y, x1 - x0, h, h / 2); g.fill(); g.stroke();
-      g.fillStyle = '#fff'; g.font = `bold ${10 * dpr}px Noto Sans, sans-serif`; g.fillText(label, x0 + 8 * dpr, y + 11 * dpr);
-      V.blocks.push({ key: it.key, x0, x1, y0: y, y1: y + h });
+      g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill(); g.stroke();
+      for (let i = 1; i < parts; i++) { g.beginPath(); g.moveTo(x + w * i / parts, y + 2 * dpr); g.lineTo(x + w * i / parts, y + h - 2 * dpr); g.stroke(); }
+      g.fillStyle = '#fff'; g.font = `bold ${10 * dpr}px Noto Sans, sans-serif`; g.fillText(label, x + 8 * dpr, y + 11 * dpr);
+      V.blocks.push({ key: it.key, x0: x, x1: x + w, y0: y, y1: y + h });
+      x += w + 16 * dpr;
     };
-    const sv = CT.item('sv'), h = CT.item('h');
-    block(sv, sv.start, sv.start - sv.length, H * 0.55 - 22 * dpr, '1');
-    if (h) block(h, h.start, h.end, H * 0.55 + 6 * dpr, '2');
+    const sv = CT.item('sv'), h = CT.item('h'), nv = CT.dose.svViews(sv).length;
+    block(sv, 2 * nv, mid - 22 * dpr, '1', nv);
+    if (h) block(h, CT.dose.heliTime(h), mid + 6 * dpr, '2', 1);
   }
 
   /* ---------------- range box (Start / End / Length / Direction) ---------------- */
   function renderRange() {
     const box = $('#rangeBox'), e = S.exam;
-    if (!e || $('#scr-plan').hidden) { box.hidden = true; return; }
-    const it = CT.item(e.sel); const t = it.type === 'recon' ? CT.item('h') : it;
+    if (!e || $('#scr-plan').hidden || !V.showRange) { box.hidden = true; return; }
+    const t = CT.item(V.showRange);
     const lock = itemDone(t) || S.busy || (t.type === 'heli' && !e.svDone);
     box.replaceChildren();
     const mm = el('span', { text: 'mm' });
@@ -218,7 +222,7 @@
         el('span', { text: 'End:' }), CT.numField('rbEnd', t.end, v => { t.end = v; e.moved = true; }, lock), el('span', { text: 'mm' }),
         el('span', { text: 'Length (Z):' }), el('input', { class: 'fld num', readonly: true, value: CT.num(CT.dose.heliLen(t), 1) }), el('span', { text: 'mm' }));
     }
-    box.append(el('span', { text: 'Direction:' }), el('span', { text: t.dir === 'in' ? 'In' : 'Out' }), el('span'));
+    box.append(el('span', { text: 'Direction:' }), ...['in', 'out'].map(d => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'rbDir', checked: t.dir === d, disabled: lock, onchange: () => { t.dir = d; CT.changed(); } }), d === 'in' ? 'In' : 'Out')));
     box.hidden = false;
   }
 
@@ -265,7 +269,7 @@
   function arm() {
     const it = pendingScan(); if (!it) return;
     if (it.type === 'heli' && !S.exam.moved) CT.toast('Tip: check the scan range on the surview before scanning.');
-    V.armed = it.key; S.exam.sel = it.key;
+    V.armed = it.key; S.exam.sel = it.key; V.showRange = null;
     CT.status('Press Start Scan', false);
     CT.changed();
     if (it.type === 'surview') setTimeout(() => CT.Phantom.scouts(), 30); // prepare the projections while waiting
@@ -353,13 +357,12 @@
           const plus = el('button', { class: 'plus', text: '+', title: 'Show details', onclick: () => draw(it.key) });
           if (it.type === 'surview') {
             n++;
-            tb.append(el('tr', { class: 'hdr' }, el('td', { class: 'ix', text: String(n) }), el('td', null, plus, ' ' + 'Surview, ' + it.mode[0].toUpperCase() + it.mode.slice(1)), ...Array(7).fill(0).map(() => el('td'))));
-            CT.dose.svViews(it).forEach(v => tb.append(el('tr', null, el('td'), el('td', { text: '   Surview, ' + v[0].toUpperCase() + v.slice(1) }), el('td', { text: `${it.ma} mA, ${it.kv} kV` }), el('td', { class: 'num', text: '2' }), el('td', { class: 'num', text: CT.num(CT.dose.svViewDLP(it), 1) }), el('td'), el('td'), el('td'), el('td'))));
+            CT.dose.svViews(it).forEach((v, vi) => tb.append(el('tr', null, el('td', { class: 'ix', text: vi ? '' : String(n) }), el('td', null, vi ? el('span', { style: { display: 'inline-block', width: '16px' } }) : plus, ' Surview, ' + v[0].toUpperCase() + v.slice(1)), el('td', { text: `${it.ma} mA, ${it.kv} kV` }), el('td', { class: 'num', text: '2' }), el('td', { class: 'num', text: CT.num(CT.dose.svViewDLP(it), 1) }), el('td'), el('td'), el('td'), el('td'))));
           } else if (it.type === 'heli') {
             n++;
-            tb.append(el('tr', { class: 'hdr' }, el('td', { class: 'ix', text: String(n) }), el('td', null, plus, ' ' + it.label), el('td', { text: `${it.mas} mAs, ${it.kv} kV` }), el('td', { class: 'num', text: CT.num(CT.dose.heliTime(it), 1) }), el('td', { class: 'num', text: CT.num(CT.dose.heliDLP(it), 0) }), el('td'), el('td'), el('td'), el('td')));
+            tb.append(el('tr', null, el('td', { class: 'ix', text: String(n) }), el('td', null, plus, ' ' + it.label), el('td', { text: `${it.mas} mAs, ${it.kv} kV` }), el('td', { class: 'num', text: CT.num(CT.dose.heliTime(it), 1) }), el('td', { class: 'num', text: CT.num(CT.dose.heliDLP(it), 0) }), el('td'), el('td'), el('td'), el('td')));
           } else {
-            tb.append(el('tr', { class: e.sel === it.key ? 'cur' : '' }, el('td'), el('td', null, plus, ' ' + it.idx + ' ' + CT.reconLabel(it)), el('td'), el('td'), el('td'), el('td', { text: it.orient === 'axial' ? 'Axial' : 'Coronal' }), el('td', { class: 'num', text: CT.num(it.thick) }), el('td', { class: 'num', text: CT.num(it.inc) }), el('td', { text: it.filter })));
+            tb.append(el('tr', { class: e.sel === it.key ? 'cur' : '' }, el('td'), el('td', null, plus, ' ' + it.idx + ' ' + CT.reconLabel(it)), el('td'), el('td'), el('td'), el('td', null, el('span', { class: 'ori' + (it.orient === 'axial' ? '' : ' cor'), title: it.orient === 'axial' ? 'Axial' : 'Coronal' })), el('td', { class: 'num', text: CT.num(it.thick) }), el('td', { class: 'num', text: CT.num(it.inc) }), el('td', { text: it.filter })));
           }
         });
         body.append(el('div', { class: 'tablewrap' }, tb));
@@ -382,19 +385,23 @@
       const distribution = sec('Distribution', g2(el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: it.autoStorage !== false, disabled: lock, onchange: ev => { it.autoStorage = ev.target.checked; } }), 'Auto Storage'), el('button', { class: 'btn', text: 'Local', disabled: true }),
         el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: !!it.autoFilm, disabled: lock, onchange: ev => { it.autoFilm = ev.target.checked; } }), 'Auto Film'), el('button', { class: 'btn', text: 'Auto Film Parameters', disabled: true })));
       if (it.type === 'surview') {
-        const views = ['frontal', 'lateral'];
+        const offF = lock || it.mode === 'lateral', offL = lock || it.mode === 'frontal';
+        const two = (mk) => [mk('F', offF), mk('L', offL)];
+        const rad = m => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'dMode', checked: it.mode === m, disabled: lock, onchange: () => { it.mode = m; rd(); } }), m[0].toUpperCase() + m.slice(1));
         const left = el('div', { style: { display: 'grid', gap: '10px' } },
           sec('General', g3(L('Label'), el('select', { class: 'fld', disabled: lock }, el('option', { text: '' })), L(''),
-            L('Mode'), el('div', { class: 'radios', style: { gridColumn: 'span 2' } }, ...['dual', 'frontal', 'lateral'].map(v => el('label', null, el('input', { type: 'radio', name: 'dMode', checked: it.mode === v, disabled: lock, onchange: () => { it.mode = v; rd(); } }), v[0].toUpperCase() + v.slice(1)))),
-            L('Start'), CT.numField('dStart', it.start, v => { it.start = v; rd(); }, lock), L('mm'),
-            L('End'), el('input', { class: 'fld num', readonly: true, value: CT.num(it.start - it.length, 1) }), L('mm'),
-            L('Length (Z)'), CT.numField('dLen', it.length, v => { it.length = CT.clamp(v, 50, 214); rd(); }, lock), L('mm'),
-            L('kV'), CT.selectField('dKv', [80, 100, 120], it.kv, v => { it.kv = +v; refresh(); }, lock), L(''),
-            L('mA'), CT.selectField('dMa', [20, 30, 50], it.ma, v => { it.ma = +v; refresh(); }, lock), L(''),
-            L('Windowing'), el('select', { class: 'fld', disabled: lock }, el('option', { text: 'Automatic' })), el('span', { class: 'num', text: `C ${it.wc}  W ${it.ww}` }),
-            L('Field of View'), CT.selectField('dFov', [250, 350, 500], it.fov, v => { it.fov = +v; }, lock), L('mm'),
+            rad('dual'), rad('frontal'), rad('lateral'),
+            L('Start:'), ...two((c, d) => CT.numField('dStart' + c, it.start, v => { it.start = v; rd(); }, d)),
+            L('End:'), ...two((c, d) => el('input', { class: 'fld num', readonly: true, disabled: d, value: CT.num(it.start - it.length, 1) })),
+            L('Length (Z):'), ...two((c, d) => CT.numField('dLen' + c, it.length, v => { it.length = CT.clamp(v, 50, 214); rd(); }, d)),
+            L('kV:'), ...two((c, d) => CT.selectField('dKv' + c, [80, 100, 120], it.kv, v => { it.kv = +v; refresh(); }, d)),
+            L('mA:'), ...two((c, d) => CT.selectField('dMa' + c, [20, 30, 50], it.ma, v => { it.ma = +v; refresh(); }, d)),
+            L('Scan Time:'), ...two(() => el('input', { class: 'fld num', disabled: true, value: '' })),
+            L('Windowing:'), ...two((c, d) => el('select', { class: 'fld', disabled: d }, el('option', { text: 'Automatic' }))),
+            L(''), ...two(() => el('span', { class: 'num', text: `C ${it.wc}  W ${it.ww}` })),
+            L('Field of View:'), ...two((c, d) => CT.selectField('dFov' + c, [250, 350, 500], it.fov, v => { it.fov = +v; }, d)),
             el('label', { class: 'chk' }, el('input', { type: 'checkbox', checked: it.autoVoice, disabled: lock, onchange: ev => { it.autoVoice = ev.target.checked; } }), 'Auto Voice'), CT.selectField('dVoice', ['None', "Don't move", 'Breath hold'], it.voice, v => { it.voice = v; }, lock), L(''),
-            L('Direction'), ...['in', 'out'].map(d => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'dDir', checked: it.dir === d, disabled: lock, onchange: () => { it.dir = d; rd(); } }), d === 'in' ? 'In' : 'Out')))));
+            L('Direction:'), ...['in', 'out'].map(d => el('label', { class: 'chk' }, el('input', { type: 'radio', name: 'dDir', checked: it.dir === d, disabled: lock, onchange: () => { it.dir = d; rd(); } }), d === 'in' ? 'In' : 'Out')))));
         const right = el('div', { style: { display: 'grid', gap: '10px', alignContent: 'start' } }, distribution,
           sec('Dose Management', el('div', { class: 'dose' }, el('span', null, 'CTDIvol: ', el('b', { text: CT.num(CT.dose.svCTDI(it), 2) + ' mGy' })), el('span', null, 'DLP: ', el('b', { text: CT.num(CT.dose.svDLP(it), 1) + ' mGy*cm' })))));
         wrap.append(el('div', { class: 'detail' }, left, right));
@@ -464,7 +471,8 @@
     $('#couch').addEventListener('pointerdown', ev => {
       const p = CT.ptr($('#couch'), ev);
       const b = (V.blocks || []).find(b => p.x >= b.x0 - 4 && p.x <= b.x1 + 4 && p.y >= b.y0 - 6 && p.y <= b.y1 + 6);
-      if (b && S.exam) { S.exam.sel = b.key; CT.changed(); }
+      if (b && S.exam) { S.exam.sel = b.key; V.showRange = V.showRange === b.key ? null : b.key; CT.changed(); }
+      else if (V.showRange) { V.showRange = null; CT.changed(); }
     });
     addEventListener('keydown', ev => { if (ev.code === 'Space' && V.armed && !S.busy && !$('#scr-plan').hidden && !ev.target.closest('input,select,textarea')) { ev.preventDefault(); startScan(); } });
   });

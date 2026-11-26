@@ -21,7 +21,7 @@
     const ok = {
       id: !!p.id.trim(), last: !!p.last.trim(), gender: !!p.gender, dob: !!age || !!p.anon, agegroup: !!p.ageGroup
     };
-    ok.all = ok.id && ok.last && ok.gender && ok.dob && ok.agegroup;
+    ok.all = ok.id && ok.last && ok.gender && ok.agegroup; // required on the console: ID, Last Name, Gender, Age Group
     return ok;
   };
   CT.cardAgeOk = function (card) {
@@ -256,7 +256,7 @@
       [el('button', { class: 'btn', text: 'OK', onclick: save }), el('button', { class: 'btn', text: 'Cancel', onclick: CT.closeModal })]));
   }
   CT.resetPatient = function () {
-    S.patient = CT.blankPatient(); S.cardId = null; S.region = null; S.exam = null;
+    S.patient = CT.blankPatient(); S.cardId = null; S.region = 'suggested'; S.exam = null;
     renderRegions(); CT.toForm(); CT.goStep('patient');
   };
 

@@ -27,8 +27,8 @@
     const e = S.exam, card = CT.card(S.cardId), ok = CT.patientCheck();
     const tk = targetKey(card);
     return [
-      { done: ok.all, ar: '<b>بيانات المريض:</b> أدخل Patient ID والاسم والجنس وتاريخ الميلاد (YYYY/MM/DD). الحقول المظللة بالبرتقالي إجبارية، والـ Age Group يتحدد تلقائياً من العمر. يمكنك تحميل مريض تجريبي من <b>Worklist</b>.',
-        en: '<b>Patient details:</b> enter Patient ID, name, gender and date of birth (YYYY/MM/DD). Orange labels are required; Age Group follows the age. You can load an example patient from <b>Worklist</b>.' },
+      { done: ok.all, ar: '<b>بيانات المريض:</b> الحقول المظللة بالبرتقالي إجبارية: Patient ID و Last Name و Gender و Age Group. أدخل تاريخ الميلاد (YYYY/MM/DD) حتى يُحسب العمر ويتحدد الـ Age Group تلقائياً. يمكنك تحميل مريض تجريبي من <b>Worklist</b>.',
+        en: '<b>Patient details:</b> the orange fields are required: Patient ID, Last Name, Gender and Age Group. Enter the date of birth (YYYY/MM/DD) so the age and Age Group fill in. You can load an example patient from <b>Worklist</b>.' },
       { done: !!S.patient.pos, ar: '<b>وضعية المريض:</b> اضغط صورة الطاولة واختر <b>Head First - Supine</b> (الرأس أولاً، مستلقٍ على الظهر).',
         en: '<b>Patient position:</b> tap the table picture and choose <b>Head First - Supine</b>.' },
       { done: !!card && card.supported, ar: '<b>الـ Exam Card:</b> اضغط <b>Ear</b> ثم اختر البطاقة حسب العمر: <b>IAC 0-6y</b> حتى 6 سنوات، <b>IAC 6yrs+</b> من 6 سنوات، و <b>IAC</b> للبالغين. (أو Head ← Brain لفحص الدماغ.)',
@@ -74,7 +74,7 @@
     const e = S.exam, p = S.patient, card = e.card, age = CT.ageOf(p), ar = S.lang === 'ar';
     const ok = CT.patientCheck(), out = [];
     const add = (pass, en, arT, noteEn, noteAr, warnOnly) => out.push({ pass, warn: !pass && warnOnly, t: ar ? arT : en, note: ar ? noteAr : noteEn });
-    add(ok.all, 'Required patient details entered', 'إدخال بيانات المريض الإجبارية', ok.all ? '' : 'Patient ID, last name, gender, date of birth and age group are required.', ok.all ? '' : 'رقم المريض والاسم والجنس وتاريخ الميلاد والفئة العمرية حقول إجبارية.');
+    add(ok.all, 'Required patient details entered', 'إدخال بيانات المريض الإجبارية', ok.all ? '' : 'Patient ID, last name, gender and age group are required.', ok.all ? '' : 'رقم المريض والاسم الأخير والجنس والفئة العمرية حقول إجبارية.');
     add(!!p.weight, 'Weight entered', 'إدخال الوزن', p.weight ? '' : 'Weight is used for dose and contrast decisions.', p.weight ? '' : 'الوزن مهم لحساب الجرعة ومادة التباين.', true);
     const agOk = !age || CT.ageGroupFor(age.years) === p.ageGroup;
     add(agOk, 'Age group matches the age', 'الفئة العمرية مطابقة للعمر', agOk ? '' : `Age ${age && age.text} should be "${age && CT.ageGroupFor(age.years)}".`, agOk ? '' : `العمر ${age && age.text} يجب أن تكون فئته "${age && CT.ageGroupFor(age.years)}".`);

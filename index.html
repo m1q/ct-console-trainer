@@ -70,7 +70,11 @@ select.fld{padding:0 2px}
 .btn:disabled{color:#a1a8b5;background:#eceff4}
 .btn:active:not(:disabled){background:linear-gradient(#d5dbe6,#ffffff)}
 .lbl{font-size:11.5px;color:#273042;white-space:nowrap;padding:0 4px;border-radius:2px}
-.lbl.req{background:var(--req)}
+.lbl.req{background:var(--req);display:flex;justify-content:space-between;align-items:center;margin-right:12px;height:19px}
+.lbl.req i{font-style:normal;font-size:9px;color:#8a6a2a}
+.lbl.req.done i{color:transparent}
+.frow.sep,.frow2.sep{border-top:1px solid var(--line2);padding-top:7px;margin-top:7px}
+.combo{padding-right:22px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath d='M0.5 1v16' stroke='%23b3bccb'/%3E%3Cpath d='M6 7h7l-3.5 4z' fill='%23596379'/%3E%3C/svg%3E") no-repeat right 1px center}
 .lbl.req.done{background:transparent}
 .radios{display:flex;gap:14px;align-items:center;font-size:11.5px}
 .radios label,.chk{display:flex;gap:4px;align-items:center;white-space:nowrap}
@@ -83,8 +87,8 @@ input[type=radio],input[type=checkbox]{margin:0;width:13px;height:13px;accent-co
 .ptool:hover,.ptool:focus-visible{border-color:#9db4d8;background:#e3ecf9}
 .ptool svg{width:24px;height:22px}
 #demo{position:absolute;left:8px;right:8px;top:50px;height:246px}
-.demo-grid{display:grid;grid-template-columns:400px 360px 1fr;gap:18px;padding:8px 10px}
-.frow{display:grid;grid-template-columns:110px 1fr;align-items:center;min-height:22px;margin-bottom:4px}
+.demo-grid{display:grid;grid-template-columns:440px 370px 1fr;gap:18px;padding:8px 10px}
+.frow{display:grid;grid-template-columns:150px 1fr;align-items:center;min-height:22px;margin-bottom:4px}
 .frow2{display:grid;grid-template-columns:120px 1fr;align-items:center;min-height:22px;margin-bottom:5px}
 .dob{display:flex;gap:4px;align-items:center}
 .dob .fld{width:46px;text-align:center}.dob .fld.y{width:58px}
@@ -123,7 +127,8 @@ input[type=radio],input[type=checkbox]{margin:0;width:13px;height:13px;accent-co
 
 #statusBox{position:absolute;left:8px;bottom:8px;width:200px;height:86px;border-radius:6px;border:1px solid #7095d8;
   background:linear-gradient(#20387a,#0d1b45);color:#fff;z-index:12;padding:4px 8px;display:flex;flex-direction:column}
-#statusBox .t{display:flex;justify-content:space-between;font-size:10px;color:#cfe0ff}
+#statusBox .t{display:flex;justify-content:space-between;font-size:10px;color:#cfe0ff;padding-right:24px}
+#statusBox .sbi{position:absolute;right:6px;top:3px;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff,#c4cee0 70%);border:1px solid #8ea3c9}
 #statusBox .m{flex:1;display:grid;place-items:center;text-align:center;font-weight:700;font-size:12.5px;line-height:1.2;padding:0 2px}
 #statusBox .ctl{position:absolute;right:8px;bottom:5px;display:flex;flex-direction:column;align-items:center;font-size:9px;color:#cfe0ff}
 #statusBox .lamp{width:10px;height:10px;border-radius:50%;background:#c22;box-shadow:0 0 4px #f44}
@@ -144,23 +149,28 @@ input[type=radio],input[type=checkbox]{margin:0;width:13px;height:13px;accent-co
 .scanlist{list-style:none;margin:0;padding:4px;min-height:96px}
 .scanlist li{display:flex;align-items:center;gap:4px;height:20px;padding:0 4px;font-size:11px;border-radius:2px;cursor:pointer;white-space:nowrap}
 .scanlist li .ix{width:14px;text-align:center;color:#55607a;font-size:10px}
-.scanlist li .ico{width:12px;height:12px;border:1px solid #6d7a93;background:#dfe6f2;font-size:9px;line-height:10px;text-align:center}
+.scanlist li .ico{width:12px;height:12px;border:1px solid #6d7a93;background:#f4f6fa;font-size:10px;line-height:10px;text-align:center;color:#3f4b63}
+.scanlist li .ico::after{content:"+"}
+.scanlist li.g{border-left:1px solid #a7b0c0;border-right:1px solid #a7b0c0;background:#fff;border-radius:0;margin:0 2px}
+.scanlist li.g0{border-top:1px solid #a7b0c0;border-radius:4px 4px 0 0;margin-top:2px}
+.scanlist li.g9{border-bottom:1px solid #a7b0c0;border-radius:0 0 4px 4px}
 .scanlist li.sub{padding-left:22px;color:#3c475d}
 .scanlist li.sel{background:linear-gradient(#ffe9b6,#f6c35b);outline:1px solid #c58f22}
 .scanlist li.done .ico{background:#9fd6ad;border-color:#3f8e57}
 .scanlist li.done .ico::after{content:"✓";color:#0d4d22}
+.scanlist li.sel.g{background:linear-gradient(#ffe9b6,#f6c35b)}
 .sp{border:1px solid var(--line);background:#f7f8fb;border-radius:3px}
 .spbody{padding:5px 6px;display:grid;gap:4px;font-size:11px}
-.sprow{display:grid;grid-template-columns:78px 1fr 1fr;gap:4px;align-items:center}
+.sprow{display:grid;grid-template-columns:70px 1fr 1fr;gap:4px;align-items:center}
 .sprow.one{grid-template-columns:78px 1fr}
 .sprow .fld{height:19px;font-size:11px;width:100%}
 .spinfo{font-size:10.5px;color:#2b3448;line-height:1.45;padding-left:4px}
 .spfoot{display:flex;justify-content:flex-end;padding:0 6px 6px}
-.gobtn{height:30px;border-radius:15px;font-weight:700;font-size:14px;border:1px solid #2f7a3e;color:#fff;
-  background:linear-gradient(#5fcf78,#22963d);margin:2px 20px}
-.gobtn:disabled{border-color:#aab2bf;color:#9aa2af;background:linear-gradient(#f1f3f7,#cfd5df)}
-.gobtn.armed{animation:pulse 1.1s infinite}
-@keyframes pulse{50%{filter:brightness(1.25)}}
+.gobtn{height:26px;border-radius:13px;font-weight:700;font-size:13px;border:1px solid #8f99aa;color:#253049;
+  background:linear-gradient(#fbfcfd,#ccd2dc);margin:2px 20px}
+.gobtn:disabled{color:#a7aebb;background:linear-gradient(#f1f3f7,#d6dbe3)}
+.gobtn.armed{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--amber2);animation:pulse 1.1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 2px #fff,0 0 0 4px #ffd98a}}
 .vtools{display:flex;gap:4px;flex-wrap:wrap;margin-top:auto;padding-bottom:4px}
 .vt{width:30px;height:26px;border:1px solid #93a0b6;border-radius:3px;background:linear-gradient(#fff,#dbe1ea);font-size:13px;display:grid;place-items:center}
 .vt.on{background:linear-gradient(#ffe6a8,#f2ae33);border-color:var(--amber-edge)}
@@ -173,6 +183,8 @@ input[type=radio],input[type=checkbox]{margin:0;width:13px;height:13px;accent-co
 .ov.tl{left:6px;top:4px}.ov.tr{right:8px;top:4px;text-align:right}.ov.bl{left:6px;bottom:4px}.ov.br{right:8px;bottom:4px;text-align:right}
 .ov .w{color:var(--ovw)} .ov .b{color:var(--ov2);text-decoration:underline}
 .ov.big{font-size:13px;font-weight:700}
+#vMain .ov{font-size:13px;line-height:1.35}
+#vMain .ov.bl{bottom:80px}
 .rangebox{position:absolute;left:8px;top:8px;background:rgb(10 18 40 / .85);border:1px solid #4a6db0;color:#e8f0ff;padding:6px 8px;font-size:11px;display:grid;grid-template-columns:auto auto auto;gap:3px 6px;align-items:center;z-index:5}
 .rangebox .fld{width:64px;height:18px;font-size:11px}
 .vpmsg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);color:#9fb6dc;font-size:13px;text-align:center;pointer-events:none;line-height:1.5}
@@ -195,7 +207,15 @@ input[type=radio],input[type=checkbox]{margin:0;width:13px;height:13px;accent-co
 .toolgrid .vt{width:auto;height:30px;font-size:11px;font-weight:700}
 .series{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);background:#fff}
 .series .st{font-size:10.5px;font-weight:700;padding:3px 6px;background:linear-gradient(var(--band1),var(--band2));color:var(--band-text)}
-.series button{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 8px;font-size:11px;border-bottom:1px solid #edf0f5}
+.series button{display:block;width:100%;text-align:left;border:0;background:none;padding:4px 8px 4px 26px;font-size:11px;border-bottom:1px solid #edf0f5;position:relative}
+.series button::before{content:"⊞";position:absolute;left:10px;color:#5a6680}
+.series button.sel::before{color:#fff}
+.vlayout{display:flex;align-items:center;gap:6px;font-size:11px;color:#3a4458}
+.vlayout span{flex:1}
+.lay{width:26px;height:22px;border:1px solid #8090aa;border-radius:2px;background:#fff linear-gradient(#5b8fe0,#5b8fe0) center/14px 12px no-repeat}
+.lay.on{background-color:#cfe2ff}
+.lay.l2{background:#fff linear-gradient(90deg,#9db3d6 45%,#fff 45%,#fff 55%,#9db3d6 55%) center/14px 12px no-repeat}
+.lay.l4{background:#fff repeating-linear-gradient(90deg,#9db3d6 0 6px,#fff 6px 8px) center/14px 12px no-repeat}
 .series button.sel{background:#3b6fca;color:#fff}
 .vmain{grid-row:1;grid-column:2;position:relative;background:#000;overflow:hidden;touch-action:none;border-right:2px solid var(--vpline)}
 .vmain canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -208,16 +228,32 @@ input[type=radio],input[type=checkbox]{margin:0;width:13px;height:13px;accent-co
 .vslider .thumb{position:absolute;left:0;width:14px;height:10px;border-radius:2px;background:var(--ov2);margin-top:-5px}
 
 /* ---------- directory ---------- */
-#scr-dir{display:grid;grid-template-columns:1fr 300px;grid-template-rows:auto 1fr 170px;gap:6px;padding:6px;background:var(--panel2)}
-.dirhead{grid-column:1 / 3;display:flex;gap:8px;align-items:center}
+#scr-dir{display:grid;grid-template-columns:160px 1fr 250px;grid-template-rows:1fr 210px;gap:6px;padding:6px;background:var(--panel2)}
+.dirside{grid-row:1 / 3;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);background:#f4f6f9;padding:6px}
+.dsech{font-size:11px;font-weight:700;color:var(--band-text);background:linear-gradient(var(--band1),var(--band2));padding:2px 6px;border-radius:2px}
+.dbtns{display:flex;gap:4px;flex-wrap:wrap}
+.dbig{flex:1;height:52px;border:1px solid #93a0b6;border-radius:3px;background:linear-gradient(#fff,#dbe1ea);font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dbig span{font-size:18px;color:#2f5fae}
+.dbig:disabled{color:#a1a8b5}.dbig:disabled span{color:#b4bccb}
+.dsm{width:44px;height:40px;border:1px solid #b5bfcf;border-radius:3px;background:#f7f8fa;color:#b04a4a;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dsm small{font-size:9px;color:#8f97a6}
+.dstore{margin-top:auto;border-radius:6px;border:1px solid #7095d8;background:linear-gradient(#20387a,#0d1b45);color:#dfe8ff;font-size:10px;padding:6px}
+.dsrow{display:flex;justify-content:space-between;margin-top:4px}
+.dirmain,.dirser{display:flex;flex-direction:column;min-height:0;min-width:0}
+.dirmain .tablewrap,.dirser .tablewrap{flex:1}
+.dtabs{display:flex;gap:2px}
+.dtab{font-size:11px;padding:3px 12px;border:1px solid var(--line);border-bottom:0;border-radius:4px 4px 0 0;background:#e6eaf0;color:#6b7383}
+.dtab.on{background:#fff;color:#1d2433;font-weight:600}
+.dirbook{border:1px solid var(--line);background:#fff}
+.dirser{grid-column:2}
 .tablewrap{overflow:auto;background:#fff;border:1px solid var(--line)}
 table.grid{border-collapse:collapse;width:100%;font-size:11px}
 table.grid th{position:sticky;top:0;background:linear-gradient(#f3f6fb,#d6deea);font-weight:600;text-align:left;padding:3px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
 table.grid td{padding:3px 6px;border-bottom:1px solid #eef1f5;white-space:nowrap}
 table.grid tr.sel td{background:#3b6fca;color:#fff}
 table.grid tr.click{cursor:pointer}
-.qr{grid-row:2 / 4;grid-column:2;background:#000;border:1px solid var(--line);position:relative;display:flex;flex-direction:column}
-.qr canvas{flex:1;width:100%;min-height:0}
+.qr{grid-column:3;background:#000;border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:4px}
+.qr canvas{flex:1;width:100%;min-height:0;object-fit:contain}
 
 /* ---------- modals ---------- */
 #modalRoot{position:absolute;inset:0;z-index:40;background:rgb(8 14 30 / .45);display:grid;place-items:center}
@@ -228,6 +264,11 @@ table.grid tr.click{cursor:pointer}
 .win-b{padding:10px;overflow:auto;min-height:0}
 .win-f{display:flex;justify-content:center;gap:10px;padding:8px;border-top:1px solid var(--line2)}
 .saw{width:1040px;height:690px}
+#modalRoot.docked{background:transparent;display:block}
+#modalRoot.docked .saw{position:absolute;left:242px;top:44px;right:3px;bottom:110px;width:auto;height:auto;max-height:none;border-radius:2px}
+.ovtable th{background:linear-gradient(#cfe2f7,#a9c9ee)!important;border-right:1px solid #fff}
+.ori{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#eef0f4,#8f98a8);border:1px solid #6d7686;vertical-align:middle}
+.ori.cor{width:11px;height:15px;border-radius:50% 50% 45% 45%}
 .saw .win-b{flex:1;padding:6px 10px}
 .ovsel{display:flex;gap:12px;align-items:center;margin-bottom:6px;font-size:11.5px}
 .ovtable td.ix{width:28px}
@@ -315,24 +356,24 @@ table.grid tr.click{cursor:pointer}
       <div class="group-h">Demographics</div>
       <div class="demo-grid">
         <div>
-          <div class="frow"><span class="lbl req" data-req="id">Patient ID</span><input id="pId" class="fld" autocomplete="off"></div>
-          <div class="frow"><span class="lbl req" data-req="last">Last Name</span><input id="pLast" class="fld" autocomplete="off"></div>
+          <div class="frow"><span class="lbl req" data-req="id">Patient ID<i>▾</i></span><input id="pId" class="fld" autocomplete="off"></div>
+          <div class="frow"><span class="lbl req" data-req="last">Last Name<i>▾</i></span><input id="pLast" class="fld" autocomplete="off"></div>
           <div class="frow"><span class="lbl" >First Name</span><input id="pFirst" class="fld" autocomplete="off"></div>
-          <div class="frow"><span class="lbl req" data-req="gender">Gender</span>
+          <div class="frow sep"><span class="lbl req" data-req="gender">Gender<i>▾</i></span>
             <div class="radios"><label><input type="radio" name="pGender" id="gM" value="M">Male</label><label><input type="radio" name="pGender" id="gF" value="F">Female</label><label><input type="radio" name="pGender" id="gO" value="O">Other</label></div></div>
-          <div class="frow"><span class="lbl req" data-req="dob">Date of Birth</span>
+          <div class="frow"><span class="lbl">Date of Birth</span>
             <div class="dob"><input id="pY" class="fld y num" inputmode="numeric" maxlength="4" placeholder="YYYY">/<input id="pM" class="fld num" inputmode="numeric" maxlength="2" placeholder="MM">/<input id="pD" class="fld num" inputmode="numeric" maxlength="2" placeholder="DD"><span class="unit">(YYYY/MM/DD)</span></div></div>
           <div class="frow"><span class="lbl">Age</span><input id="pAge" class="fld num" style="width:90px" readonly></div>
-          <div class="frow"><span class="lbl req" data-req="agegroup">Age Group</span>
+          <div class="frow"><span class="lbl req" data-req="agegroup">Age Group<i>▾</i></span>
             <div class="radios"><label><input type="radio" name="pAgeGroup" id="agI" value="Infant">Infant</label><label><input type="radio" name="pAgeGroup" id="agC" value="Child">Child</label><label><input type="radio" name="pAgeGroup" id="agA" value="Adult">Adult</label></div></div>
           <div class="frow"><span class="lbl">Weight</span><div class="dob"><input id="pWeight" class="fld num" style="width:90px" inputmode="decimal"><span class="unit">[kg]</span></div></div>
         </div>
         <div>
           <div class="frow2" style="grid-template-columns:120px 1fr;align-items:end"><span class="lbl">Accession<br>Number</span><span class="lbl">Procedure<br>Description</span></div>
           <div class="frow2" style="grid-template-columns:110px 1fr;gap:10px"><input id="pAcc" class="fld" autocomplete="off"><select id="pProc" class="fld"></select></div>
-          <div class="frow2" style="margin-top:12px"><span class="lbl">Referring Physician</span><input id="pRef" class="fld" list="docs" autocomplete="off"></div>
-          <div class="frow2"><span class="lbl">Requesting Physician</span><input id="pReq" class="fld" list="docs" autocomplete="off"></div>
-          <div class="frow2"><span class="lbl">Operator Name</span><input id="pOp" class="fld" list="ops" autocomplete="off"></div>
+          <div class="frow2 sep"><span class="lbl">Referring Physician</span><input id="pRef" class="fld combo" list="docs" autocomplete="off"></div>
+          <div class="frow2"><span class="lbl">Requesting Physician</span><input id="pReq" class="fld combo" list="docs" autocomplete="off"></div>
+          <div class="frow2"><span class="lbl">Operator Name</span><input id="pOp" class="fld combo" list="ops" autocomplete="off"></div>
           <div class="frow2"><span class="lbl">Voice Language</span><select id="pVoice" class="fld"></select></div>
           <div id="pAlerts" class="alerts">No Alerts</div>
           <datalist id="docs"><option value="Dr. ENT Clinic"><option value="Dr. Neurology"><option value="Dr. Emergency"><option value="Dr. Pediatrics"></datalist>
@@ -398,6 +439,7 @@ table.grid tr.click{cursor:pointer}
   <!-- ===================== VIEWER ===================== -->
   <section id="scr-viewer" class="screen" hidden>
     <aside class="vside">
+      <div class="vlayout"><span>Layout</span><button class="lay on" title="1 x 1" aria-label="1 x 1 layout"></button><button class="lay l2" disabled aria-label="1 + 2 layout"></button><button class="lay l4" disabled aria-label="2 x 2 layout"></button></div>
       <div class="toolgrid" id="vTools">
         <button class="vt on" data-tool="scroll" title="Scroll through images">Scroll</button>
         <button class="vt" data-tool="wl" title="Window / level (drag)">W/L</button>
@@ -430,13 +472,28 @@ table.grid tr.click{cursor:pointer}
 
   <!-- ===================== DIRECTORY ===================== -->
   <section id="scr-dir" class="screen" hidden>
-    <div class="dirhead"><b>Local Database</b><span class="unit" id="dirCount"></span><span style="flex:1"></span><button class="btn" id="dirOpen" disabled>Review</button></div>
-    <div class="tablewrap"><table class="grid" id="dirTable"></table></div>
-    <div class="tablewrap"><table class="grid" id="dirSeries"></table></div>
-    <div class="qr"><div class="ov tl" style="position:relative;padding:4px 6px">Quick Review</div><canvas id="qrCanvas" width="280" height="280"></canvas></div>
+    <aside class="dirside">
+      <div class="dsech">Review / Analysis</div>
+      <div class="dbtns"><button class="dbig" id="dirOpen" disabled><span>▦</span>Review</button><button class="dbig" disabled><span>◩</span>Analysis</button></div>
+      <div class="dsech">Directory Manager</div>
+      <div class="dbtns"><button class="dsm" disabled>✕<small>Delete</small></button><button class="dsm" disabled>⇩<small>Import</small></button><button class="dsm" disabled>⇧<small>Export</small></button></div>
+      <div class="dsech">Queue Manager</div>
+      <div class="dbtns"><button class="dsm" disabled>☰<small>Queue</small></button></div>
+      <div class="dstore num"><div id="dirClock"></div><div class="dsrow"><span>Local</span><span>CDR</span><span>DVD-RAM</span></div><div class="dsrow"><b>3%</b><b>0%</b><b>0%</b></div></div>
+    </aside>
+    <div class="dirmain">
+      <div class="dtabs"><span class="dtab on" id="dirCount">Studies</span><span class="dtab">Reconstruction (0)</span></div>
+      <div class="tablewrap"><table class="grid" id="dirTable"></table></div>
+    </div>
+    <div class="dirbook"><div class="dsech">Bookmarks</div></div>
+    <div class="dirser">
+      <div class="dtabs"><span class="dtab on" id="dirSerCount">Series</span><span class="dtab">Films (0)</span><span class="dtab">Reports (0)</span><span class="dtab">Raw Data (0)</span></div>
+      <div class="tablewrap"><table class="grid" id="dirSeries"></table></div>
+    </div>
+    <div class="qr"><canvas id="qrCanvas" width="280" height="250"></canvas><button class="btn" id="qrBtn" disabled>Quick Review</button></div>
   </section>
 
-  <div id="statusBox"><div class="t num"><span id="sbDate"></span><span id="sbTime"></span></div><div class="m" id="sbMsg">Fill in Patient Details</div>
+  <div id="statusBox"><div class="t num"><span id="sbDate"></span><span id="sbTime"></span><span class="sbi"></span></div><div class="m" id="sbMsg">Fill in Patient Details</div>
     <svg class="tre" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#ffd21f"/><circle cx="12" cy="12" r="2.3" fill="#222"/><path d="M12 12 L7 3.3 A10 10 0 0 1 17 3.3Z M12 12 L22 12 A10 10 0 0 1 17 20.7Z M12 12 L7 20.7 A10 10 0 0 1 2 12Z" fill="#222"/></svg>
     <div class="ctl">CT<span class="lamp"></span></div></div>
 

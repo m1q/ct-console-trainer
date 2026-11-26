@@ -115,7 +115,7 @@ window.CT = window.CT || {};
   /* ---------------- state ---------------- */
   CT.blankPatient = () => ({ id: '', last: '', first: '', gender: '', y: '', m: '', d: '', ageGroup: '', weight: '', acc: '', proc: '', ref: '', req: '', op: '', voice: 'English', pos: '', height: '', preg: 'N/A', allergy: '', comments: '' });
   CT.S = {
-    mode: 'scan', step: 'patient', patient: CT.blankPatient(), region: null, cardId: null, exam: null,
+    mode: 'scan', step: 'patient', patient: CT.blankPatient(), region: 'suggested', cardId: null, exam: null,
     studies: [], viewing: null, guideOpen: CT.store.get('guideOpen', true), lang: CT.store.get('lang', 'ar'), busy: false
   };
 
@@ -175,8 +175,8 @@ window.CT = window.CT || {};
   };
 
   /* ---------------- modal windows ---------------- */
-  CT.modal = function (win) { const root = $('#modalRoot'); root.replaceChildren(win); root.hidden = false; };
-  CT.closeModal = function () { const root = $('#modalRoot'); root.hidden = true; root.replaceChildren(); CT.emit('modalClosed'); };
+  CT.modal = function (win) { const root = $('#modalRoot'); root.replaceChildren(win); root.classList.toggle('docked', win.classList.contains('saw')); root.hidden = false; };
+  CT.closeModal = function () { const root = $('#modalRoot'); root.hidden = true; root.classList.remove('docked'); root.replaceChildren(); CT.emit('modalClosed'); };
   CT.window = function (title, body, foot, cls) {
     return CT.el('div', { class: 'win ' + (cls || ''), role: 'dialog', 'aria-label': title },
       CT.el('div', { class: 'win-h' }, CT.el('span', { text: title }), CT.el('button', { 'aria-label': 'Close', text: '✕', onclick: CT.closeModal })),

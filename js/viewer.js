@@ -99,9 +99,20 @@
     g.font = `${11 * dpr}px Noto Sans, sans-serif`; g.textAlign = 'right'; g.fillText('10 cm', rx - 6 * dpr, ry + rl + 14 * dpr); g.textAlign = 'left';
     // measurements
     VV.marks.forEach(m => drawMark(g, m, dpr));
+    // orientation box (viewing direction), bottom-left as on the console
+    if (s.kind !== 'scout') {
+      const bx = 22 * dpr, by = cv.height - 62 * dpr, bs = 26 * dpr;
+      g.strokeStyle = '#e0413b'; g.lineWidth = 1.5 * dpr; g.strokeRect(bx, by, bs, bs);
+      g.fillStyle = '#e0413b'; g.font = `bold ${12 * dpr}px Noto Sans, sans-serif`; g.textAlign = 'center';
+      const [ct, tp, bt, lf, rt] = s.kind === 'axial' ? ['F', 'A', 'P', 'R', 'L'] : ['A', 'H', 'F', 'R', 'L'];
+      g.fillText(ct, bx + bs / 2, by + bs / 2 + 4 * dpr);
+      g.fillStyle = '#ffb547'; g.font = `${10 * dpr}px Noto Sans, sans-serif`;
+      g.fillText(tp, bx + bs / 2, by - 3 * dpr); g.fillText(bt, bx + bs / 2, by + bs + 11 * dpr);
+      g.fillText(lf, bx - 8 * dpr, by + bs / 2 + 4 * dpr); g.fillText(rt, bx + bs + 8 * dpr, by + bs / 2 + 4 * dpr); g.textAlign = 'left';
+    }
     // overlays
     const p = VV.study.patient, age = CT.ageOf(p), d = new Date(VV.study.date);
-    $('#ovTL').innerHTML = `<div class="w" style="font-size:13px;font-weight:700">${esc(CT.patientName(p))}</div>${esc(p.id)}<br>${p.gender || ''}/${age ? age.text : ''}<br>${s.num}-${VV.idx + 1}<br>${imgMeta.pos}`;
+    $('#ovTL').innerHTML = `<div class="w" style="font-size:16px;font-weight:700">${esc(CT.patientName(p))}</div>${esc(p.id)} ${p.gender || ''}/${age ? age.text : ''}<br>${s.num}-${VV.idx + 1}<br>${imgMeta.pos}`;
     const kvmas = s.kind === 'scout' ? `${s.item.kv} kV<br>${s.item.ma} mA` : `${s.h.kv} kV, ${s.h.mas} mAs`;
     const geo = s.kind === 'scout' ? `FOV 350.0 mm<br>Length: ${CT.num(s.item.length, 1)} mm` : `FOV ${CT.num(s.fov, 1)} mm<br>SW ${CT.num(s.r.thick)} mm<br>ST ${CT.num(CT.dose.heliTime(s.h), 2)} Sec<br>Length: ${CT.num(CT.dose.heliLen(s.h), 1)} mm`;
     $('#ovTR').innerHTML = `Radiology Training Lab<br>CT Trainer<br>${CT.longDate(d)}<br>${kvmas}<br>${geo}<br><span class="b">Z ${VV.zoom.toFixed(2)}</span>`;
@@ -110,7 +121,7 @@
     // slider
     const th = $('#vSlider .thumb'), f = s.n > 1 ? VV.idx / (s.n - 1) : 0;
     th.style.top = (f * 100) + '%';
-    $('#vStatus').textContent = `Series ${s.num} · Image ${VV.idx + 1} / ${s.n} · Tool: ${VV.tool.toUpperCase()} · Mouse wheel, arrow keys or the slider scroll through the images`;
+    $('#vStatus').innerHTML = `<span>Series ${s.num} · Image ${VV.idx + 1} / ${s.n} · Tool: ${VV.tool.toUpperCase()} · Mouse wheel, arrow keys or the slider scroll through the images</span><span class="num" style="margin-left:auto">${CT.dateStr(new Date())} ${CT.timeStr(new Date())}</span>`;
     drawRefs();
   }
   const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -135,42 +146,37 @@
     }
   }
 
-  /* reference views: lateral surview with position line + orthogonal reformat */
+  /* reference views: coronal + sagittal reformats with the current position in red (as on the console) */
   const refCache = {};
-  function drawRefs() {
-    const s = cur(), c1 = $('#vRef1 canvas'), c2 = $('#vRef2 canvas');
-    [c1, c2].forEach(c => { CT.fitCanvas(c); const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); });
-    $('#ovR1').textContent = ''; $('#ovR2').textContent = '';
-    if (!s || s.kind === 'scout') return;
-    const dpr = devicePixelRatio || 1;
-    // ref 1: lateral surview
-    const sc = scoutImage('lateral'), g1 = c1.getContext('2d');
-    const k1 = Math.min(c1.width / sc.mmW, c1.height / sc.mmH), w1 = sc.mmW * k1, h1 = sc.mmH * k1, x1 = (c1.width - w1) / 2, y1 = (c1.height - h1) / 2;
-    g1.drawImage(winImage(sc.im, 128, 255), x1, y1, w1, h1);
-    const zy = z => y1 + (sc.s.z1 - z) * k1, yx = y => x1 + (y - sc.s.u0) * k1;
-    g1.strokeStyle = 'rgba(255,255,255,.6)'; g1.lineWidth = dpr; g1.strokeRect(yx(-s.fov / 2), zy(s.zTop), s.fov * k1, (s.zTop - s.zBot) * k1);
-    g1.strokeStyle = '#ff3b3b'; g1.lineWidth = 1.5 * dpr; g1.beginPath();
-    if (s.kind === 'axial') { const yy = zy(s.pos[VV.idx]); g1.moveTo(yx(-s.fov / 2), yy); g1.lineTo(yx(s.fov / 2), yy); }
-    else { const xx = yx(s.pos[VV.idx]); g1.moveTo(xx, zy(s.zTop)); g1.lineTo(xx, zy(s.zBot)); }
-    g1.stroke();
-    $('#ovR1').textContent = 'Surview, Lateral';
-    VV.ref1 = { x1, y1, k1, s: sc.s };
-    // ref 2: orthogonal reformat
-    const key = s.examUid + s.num;
+  function refImg(s, kd) {
+    const key = s.examUid + s.num + kd;
     if (!refCache[key]) {
       const o = { W: 256, fov: s.fov, thick: 1, mas: s.h.mas, filter: s.r.filter };
-      refCache[key] = s.kind === 'axial' ? CT.Phantom.coronal(10, s.zTop, s.zBot, o) : CT.Phantom.axial((s.zTop + s.zBot) / 2, o);
+      refCache[key] = kd === 'cor' ? CT.Phantom.coronal(8, s.zTop, s.zBot, o) : kd === 'sag' ? CT.Phantom.sagittal(-30, s.zTop, s.zBot, o) : CT.Phantom.axial((s.zTop + s.zBot) / 2, o);
     }
-    const ri = refCache[key], g2 = c2.getContext('2d');
-    const mmW = ri.W / ri.pxmm, mmH = ri.H / ri.pxmm, k2 = Math.min(c2.width / mmW, c2.height / mmH) * 0.95;
-    const x2 = (c2.width - mmW * k2) / 2, y2 = (c2.height - mmH * k2) / 2;
-    g2.drawImage(winImage(ri, s.r.wc, s.r.ww), x2, y2, mmW * k2, mmH * k2);
-    g2.strokeStyle = '#ff3b3b'; g2.lineWidth = 1.5 * dpr; g2.beginPath();
-    if (s.kind === 'axial') { const yy = y2 + (s.zTop - s.pos[VV.idx]) * k2; g2.moveTo(x2, yy); g2.lineTo(x2 + mmW * k2, yy); }
-    else { const yy = y2 + (s.pos[VV.idx] + s.fov / 2) * k2; g2.moveTo(x2, yy); g2.lineTo(x2 + mmW * k2, yy); }
-    g2.stroke();
-    $('#ovR2').textContent = s.kind === 'axial' ? 'Coronal reference' : 'Axial reference';
-    VV.ref2 = { x2, y2, k2 };
+    return refCache[key];
+  }
+  function drawRefs() {
+    const s = cur(), cvs = [$('#vRef1 canvas'), $('#vRef2 canvas')];
+    cvs.forEach(c => { CT.fitCanvas(c); const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); });
+    $('#ovR1').textContent = ''; $('#ovR2').textContent = ''; VV.refs = [];
+    if (!s || s.kind === 'scout') return;
+    const dpr = devicePixelRatio || 1, p = s.pos[VV.idx];
+    (s.kind === 'axial' ? ['cor', 'sag'] : ['ax', 'sag']).forEach((kd, n) => {
+      const c = cvs[n], g = c.getContext('2d'), ri = refImg(s, kd);
+      const mmW = ri.W / ri.pxmm, mmH = ri.H / ri.pxmm, k = Math.min(c.width / mmW, c.height / mmH) * 0.95;
+      const x0 = (c.width - mmW * k) / 2, y0 = (c.height - mmH * k) / 2;
+      g.drawImage(winImage(ri, s.r.wc, s.r.ww), x0, y0, mmW * k, mmH * k);
+      g.strokeStyle = '#ff3b3b'; g.lineWidth = 1.5 * dpr; g.beginPath();
+      if (s.kind === 'axial') { const yy = y0 + (s.zTop - p) * k; g.moveTo(x0, yy); g.lineTo(x0 + mmW * k, yy); }
+      else if (kd === 'ax') { const yy = y0 + (p + s.fov / 2) * k; g.moveTo(x0, yy); g.lineTo(x0 + mmW * k, yy); }
+      else { const xx = x0 + (p + s.fov / 2) * k; g.moveTo(xx, y0); g.lineTo(xx, y0 + mmH * k); }
+      g.stroke();
+      g.fillStyle = '#ffb547'; g.font = `${10 * dpr}px Noto Sans, sans-serif`; g.textAlign = 'right';
+      g.fillText('C ' + Math.round(s.r.wc), c.width - 6 * dpr, c.height - 18 * dpr); g.fillText('W ' + Math.round(s.r.ww), c.width - 6 * dpr, c.height - 6 * dpr); g.textAlign = 'left';
+      $('#ovR' + (n + 1)).textContent = kd === 'cor' ? 'Coronal' : kd === 'sag' ? 'Sagittal' : 'Axial';
+      VV.refs[n] = { kd, x0, y0, k };
+    });
   }
 
   /* ---------------- interaction ---------------- */
@@ -202,19 +208,13 @@
     sl.addEventListener('pointerdown', ev => { sd = true; sl.setPointerCapture(ev.pointerId); slide(ev); });
     sl.addEventListener('pointermove', ev => { if (sd) slide(ev); });
     sl.addEventListener('pointerup', () => { sd = false; });
-    // reference views: click to jump
-    $('#vRef1 canvas').addEventListener('pointerdown', ev => {
-      const s = cur(), R = VV.ref1; if (!s || !R || s.kind === 'scout') return;
-      const p = CT.ptr($('#vRef1 canvas'), ev);
-      const val = s.kind === 'axial' ? R.s.z1 - (p.y - R.y1) / R.k1 : R.s.u0 + (p.x - R.x1) / R.k1;
+    // reference views: click to jump to the nearest image
+    [1, 2].forEach(n => $('#vRef' + n + ' canvas').addEventListener('pointerdown', ev => {
+      const s = cur(), Rf = VV.refs && VV.refs[n - 1]; if (!s || !Rf) return;
+      const p = CT.ptr(ev.currentTarget, ev);
+      const val = s.kind === 'axial' ? s.zTop - (p.y - Rf.y0) / Rf.k : Rf.kd === 'ax' ? (p.y - Rf.y0) / Rf.k - s.fov / 2 : (p.x - Rf.x0) / Rf.k - s.fov / 2;
       setIdx(nearest(s, val));
-    });
-    $('#vRef2 canvas').addEventListener('pointerdown', ev => {
-      const s = cur(), R = VV.ref2; if (!s || !R || s.kind === 'scout') return;
-      const p = CT.ptr($('#vRef2 canvas'), ev);
-      const val = s.kind === 'axial' ? s.zTop - (p.y - R.y2) / R.k2 : (p.y - R.y2) / R.k2 - s.fov / 2;
-      setIdx(nearest(s, val));
-    });
+    }));
     addEventListener('keydown', ev => {
       if ($('#scr-viewer').hidden || ev.target.closest('input,select,textarea') || !$('#modalRoot').hidden) return;
       if (ev.key === 'ArrowDown' || ev.key === 'ArrowRight' || ev.key === 'PageDown') { setIdx(VV.idx + (ev.key === 'PageDown' ? 10 : 1)); ev.preventDefault(); }
@@ -227,10 +227,14 @@
   let dirSel = null;
   function renderDir() {
     demoStudy();
+    if (!dirSel || !S.studies.includes(dirSel)) dirSel = S.studies[0] || null;
     const tb = $('#dirTable'); tb.replaceChildren(el('tr', null, ...['Patient Name', 'Patient ID', 'Accession No.', 'Date / Time', 'Procedure', 'Images'].map(t => el('th', { text: t }))));
     S.studies.forEach(st => tb.append(el('tr', { class: 'click' + (dirSel === st ? ' sel' : ''), onclick: () => { dirSel = st; renderDir(); }, ondblclick: () => { dirSel = st; openSel(); } },
       ...[CT.patientName(st.patient) + (st.demo ? ' (demo)' : ''), st.patient.id, st.patient.acc, CT.longDate(new Date(st.date)), st.patient.proc || st.card.name, String(st.series.reduce((a, s) => a + s.n, 0))].map(t => el('td', { text: t })))));
-    $('#dirCount').textContent = `Studies: ${S.studies.length}`;
+    $('#dirCount').textContent = `Studies (${S.studies.length})`;
+    $('#dirSerCount').textContent = `Series (${dirSel ? dirSel.series.length : 0})`;
+    $('#dirClock').textContent = CT.dateStr(new Date()) + '  ' + CT.timeStr(new Date()).slice(0, 5);
+    $('#qrBtn').disabled = !dirSel;
     const ser = $('#dirSeries'); ser.replaceChildren(el('tr', null, ...['Series No.', '# Images', 'Modality', 'Type', 'Description'].map(t => el('th', { text: t }))));
     $('#dirOpen').disabled = !dirSel;
     const qc = $('#qrCanvas'), g = qc.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, qc.width, qc.height);
@@ -252,7 +256,7 @@
     });
     $('#wPreset').addEventListener('change', e => { if (!e.target.value) return; const [c, w] = e.target.value.split(',').map(Number); VV.wc = c; VV.ww = w; draw(); });
     $('#toDirBtn').onclick = () => { if (S.mode !== 'review') CT.setMode('review'); else { S.revStep = 'dir'; CT.showScreen('scr-dir'); CT.renderTabs(); } };
-    $('#dirOpen').onclick = openSel;
+    $('#dirOpen').onclick = openSel; $('#qrBtn').onclick = openSel;
   });
   CT.on('screen', id => {
     if (id === 'scr-viewer') {
