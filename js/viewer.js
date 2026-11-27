@@ -260,7 +260,7 @@
   });
   CT.on('screen', id => {
     if (id === 'scr-viewer') {
-      if (S.mode === 'scan' && S.exam && S.exam.reconDone) { const st = CT.studyFromExam(S.exam); CT.openStudy(st, VV.study === st); }
+      if (S.mode === 'scan' && S.exam && S.exam.reconDone) { const st = CT.studyFromExam(S.exam); if (VV.study !== st) CT.track('images_review'); CT.openStudy(st, VV.study === st); }
       else if (VV.study) { renderSeriesList(); }
       setTimeout(draw, 0);
     }

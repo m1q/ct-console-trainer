@@ -15,6 +15,7 @@ Works best on an iPad or a computer in landscape.
 - Educational use only. Not affiliated with any scanner manufacturer and not a medical device.
 - Images are generated in the browser from a synthetic head phantom (`js/phantom.js`). No patient data.
 - Dose figures come from a simple teaching model, not measurements.
+- The GitHub Pages build adds Google Analytics (ID in `tools/ga-id`): page views plus step events (`exam_start`, `surview_done`, `scan_done`, `images_review`, `exam_end` with the score). Nothing typed into the forms is sent.
 
 ## Files
 

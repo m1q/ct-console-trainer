@@ -121,6 +121,7 @@
       el('div', { class: 'group-h', text: 'Stored Series' }), el('div', { style: { padding: '8px', fontSize: '12px', lineHeight: 1.6 }, html: series || 'None' }),
       el('div', { class: 'unit', style: { padding: '0 8px' }, text: 'Dose values are teaching approximations from a simple model, not measurements.' }));
     const list = checks(), pass = list.filter(c => c.pass).length;
+    CT.track('exam_end', { exam_card: e.card.name, score: pass, steps_total: list.length });
     const right = el('div', { class: ar ? 'rtl' : '' }, el('div', { class: 'group-h', text: ar ? 'تقييم الخطوات' : 'Step check' }),
       el('div', { style: { display: 'flex', alignItems: 'baseline', gap: '10px', padding: '6px 4px' } }, el('span', { class: 'score num', text: `${pass} / ${list.length}` }), el('span', { class: 'unit', text: ar ? 'خطوات صحيحة' : 'steps correct' })),
       ...list.map(c => el('div', { class: 'check' }, el('span', { class: 'mk ' + (c.pass ? 'y' : c.warn ? 'w' : 'n'), text: c.pass ? '✓' : c.warn ? '!' : '✕' }), el('div', null, c.t, c.note ? el('small', { text: c.note }) : null))));

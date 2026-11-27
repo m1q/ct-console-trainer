@@ -17,7 +17,7 @@
   CT.item = key => S.exam && S.exam.items.find(i => i.key === key);
   CT.on('startExam', () => {
     const card = CT.card(S.cardId);
-    if (!S.exam || S.exam.card.id !== card.id) S.exam = buildExam(card);
+    if (!S.exam || S.exam.card.id !== card.id) { S.exam = buildExam(card); CT.track('exam_start', { exam_card: card.name }); }
     V.reveal = { frontal: S.exam.svDone ? 1 : 0, lateral: S.exam.svDone ? 1 : 0 }; V.showRange = null;
     CT.goStep('plan');
   });
@@ -285,7 +285,7 @@
         const t0 = performance.now(), dur = 1900;
         for (;;) { const f = Math.min(1, (performance.now() - t0) / dur); V.reveal[vw] = f; progress((views.indexOf(vw) + f) / views.length, `Surview ${vw[0].toUpperCase() + vw.slice(1)}  ${Math.round(f * 100)}%`); CT.drawPlan(); if (f >= 1) break; await nextFrame(); }
       }
-      e.svDone = true; e.svTime = new Date(); e.sel = CT.item('h') ? 'h' : 'sv';
+      e.svDone = true; e.svTime = new Date(); CT.track('surview_done', { exam_card: e.card.name }); e.sel = CT.item('h') ? 'h' : 'sv';
       e.series.push({ num: 100, kind: 'scout', label: 'Surview', views, n: views.length, item: it });
       CT.status(CT.item('h') ? 'Surview completed. Plan the scan range.' : 'Surview completed.', false);
     } else {
@@ -307,7 +307,7 @@
         }
         e.series.push(ser);
       }
-      e.reconDone = true;
+      e.reconDone = true; CT.track('scan_done', { exam_card: e.card.name });
       CT.status('Exam completed. Review the images or End Exam.', false);
       CT.toast('Reconstruction finished. Open the View tab to review the images.');
     }

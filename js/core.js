@@ -34,6 +34,8 @@ window.CT = window.CT || {};
   CT.on = (ev, fn) => { (handlers[ev] = handlers[ev] || []).push(fn); };
   CT.emit = (ev, data) => { (handlers[ev] || []).forEach(fn => { try { fn(data); } catch (e) { console.error(e); } }); };
   CT.changed = () => CT.emit('state');
+  /* usage analytics (GitHub Pages build only); never sends anything typed into the forms */
+  CT.track = (name, params) => { try { if (typeof window.gtag === 'function') window.gtag('event', name, params || {}); } catch (e) { /* ignore */ } };
 
   /* ---------------- catalog ---------------- */
   CT.VOICES = ['Arabic', 'Chinese', 'Danish', 'Dutch', 'English', 'French', 'Georgian', 'German', 'Hebrew', 'Italian', 'Japanese', 'Norwegian', 'Russian', 'Spanish', 'Thai', 'Swedish', 'Turkish', 'Greek', 'Vietnamese', 'Romanian', 'Portuguese', 'Korean', 'Czech', 'Hungarian', 'Slovenian', 'Latvian', 'Lithuanian', 'None'];

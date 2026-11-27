@@ -6,12 +6,19 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 msg="${1:-Publish site from $(git -C "$root" rev-parse --short HEAD)}"
+ga_id="${GA_ID:-$(tr -d '[:space:]' < "$root/tools/ga-id" 2>/dev/null || true)}"
+ga=''
+if [ -n "$ga_id" ]; then
+  ga="<script async src=\"https://www.googletagmanager.com/gtag/js?id=$ga_id\"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','$ga_id');</script>"
+fi
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 cp -r "$root/js" "$out/js"
 {
   printf '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-  printf '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n</head>\n<body>\n'
+  printf '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+  [ -n "$ga" ] && printf '%s\n' "$ga"
+  printf '</head>\n<body>\n'
   cat "$root/index.html"
   printf '\n</body>\n</html>\n'
 } > "$out/index.html"
